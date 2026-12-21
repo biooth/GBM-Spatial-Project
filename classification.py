@@ -89,7 +89,7 @@ def fit_evaluate(name,x_train,x_test,y_train,y_test,model):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("data",type=Path)
-    ap.add_argument("--label")
+    ap.add_argument("--label",nargs="+",help="One or more verified annotation columns")
     ap.add_argument("--patient")
     ap.add_argument("--matrix",default="X",help="X, raw/X, or layers/<layer>; confirm with --inspect")
     ap.add_argument("--gene-column",help="var column with gene symbols; default var index")
@@ -105,12 +105,15 @@ def main():
             metadata(f); return
         if not args.label or not args.patient:
             ap.error("Specify verified --label and --patient columns after --inspect")
-        lab=values(f["obs"][args.label]); pat=values(f["obs"][args.patient])
-        valid=pd.notna(lab)&pd.notna(pat)
+        labs={k:values(f["obs"][k]) for k in args.label}
+        pat=values(f["obs"][args.patient])
+        valid=pd.notna(pat)
+        for lab in labs.values(): valid &= pd.notna(lab)
         eligible=np.flatnonzero(valid)
-        rows=eligible[choose_rows(pat[valid],lab[valid],args.per_patient,rng)]
-        print("Sampled",len(rows),"of",len(lab),"nuclei",flush=True)
-        labels=lab[rows].astype(str); patients=pat[rows].astype(str)
+        rows=eligible[choose_rows(pat[valid],np.ones(valid.sum()),args.per_patient,rng)]
+        print("Sampled",len(rows),"of",len(pat),"nuclei",flush=True)
+        labels_by_column={k:v[rows].astype(str) for k,v in labs.items()}; patients=pat[rows].astype(str)
+        atlas_nuclei=len(pat)
         var=f["raw/var"] if args.matrix.startswith("raw/") else f["var"]
         genes=(values(var[args.gene_column]) if args.gene_column else index(var)).astype(str)
         uniq,counts=np.unique(genes,return_counts=True)
@@ -132,7 +135,6 @@ def main():
     test_pat=all_pat[:n_hold]; val_pat=all_pat[n_hold:2*n_hold]; train_pat=all_pat[2*n_hold:]
     tr=np.isin(patients,train_pat); va=np.isin(patients,val_pat); te=np.isin(patients,test_pat)
     print("Train/validation/test patients",train_pat,val_pat,test_pat,flush=True)
-    train_labels=labels[tr]; test_labels=labels[te]
     vars=variance(x[tr])
     top=np.argsort(-vars)[:args.features]
     guanine=np.flatnonzero(np.isin(genes,GUANINE))
@@ -141,6 +143,14 @@ def main():
     xsel=x[:,chosen].tocsr(); names=genes[chosen]
     scaler=StandardScaler(with_mean=False).fit(xsel[tr])
     z=scaler.transform(xsel).tocsr()
+    for label_column,labels in labels_by_column.items():
+        out=args.out/label_column if len(args.label)>1 else args.out
+        evaluate(args,out,label_column,labels,patients,atlas_nuclei,genes,guanine,x,z,names,chosen,tr,va,te,train_pat,val_pat,test_pat)
+
+
+def evaluate(args,out,label_column,labels,patients,atlas_nuclei,genes,guanine,x,z,names,chosen,tr,va,te,train_pat,val_pat,test_pat):
+    print("Annotation level",label_column,flush=True)
+    train_labels=labels[tr]; test_labels=labels[te]
     # Expression summaries use the sampled, unsplit cohort (descriptive only).
     gexpr=x[:,guanine].toarray()
     frame=pd.DataFrame(gexpr,columns=genes[guanine]); frame["label"]=labels; frame["patient"]=patients
@@ -153,10 +163,10 @@ def main():
             item[f"{gene}_patient_balanced_mean"]=float(patient_means[gene].mean())
             item[f"{gene}_fraction_detected"]=float((group[gene]>0).mean())
         summaries.append(item)
-    args.out.mkdir(parents=True,exist_ok=True)
-    pd.DataFrame(summaries).to_csv(args.out/"expression_by_label.csv",index=False)
-    metrics={"data_file":args.data.name,"label_column":args.label,"patient_column":args.patient,
-             "expression_input":args.expression,"matrix":args.matrix,"gene_column":args.gene_column,"sampled_nuclei":len(labels),"atlas_nuclei":len(lab),
+    out.mkdir(parents=True,exist_ok=True)
+    pd.DataFrame(summaries).to_csv(out/"expression_by_label.csv",index=False)
+    metrics={"data_file":args.data.name,"label_column":label_column,"patient_column":args.patient,
+             "expression_input":args.expression,"matrix":args.matrix,"gene_column":args.gene_column,"sampled_nuclei":len(labels),"atlas_nuclei":atlas_nuclei,
              "train_patients":list(train_pat),"validation_patients":list(val_pat),"test_patients":list(test_pat),
              "train_n":int(tr.sum()),"validation_n":int(va.sum()),"test_n":int(te.sum()),
              "train_labels":len(set(train_labels)),"test_labels":len(set(test_labels)),
@@ -164,7 +174,7 @@ def main():
              "unseen_test_n":int(np.sum(~np.isin(test_labels,train_labels))),
              "features_tested":len(chosen),"metrics":{}}
     def save():
-        (args.out/"metrics.json").write_text(json.dumps(metrics,indent=2),encoding="utf-8")
+        (out/"metrics.json").write_text(json.dumps(metrics,indent=2),encoding="utf-8")
     m,_,_=fit_evaluate("majority",z[tr],z[te],train_labels,test_labels,DummyClassifier(strategy="most_frequent"))
     metrics["metrics"]["majority"]=m; save()
     m,model,pred=fit_evaluate("full_logistic",z[tr],z[te],train_labels,test_labels,make_model())
@@ -172,11 +182,11 @@ def main():
     metrics["per_test_patient"]={p:{"accuracy":float(accuracy_score(labels[te & (patients==p)],pred[patients[te]==p])),
                 "macro_f1":float(f1_score(labels[te & (patients==p)],pred[patients[te]==p],average="macro",zero_division=0))}
                 for p in test_pat}
-    pd.DataFrame(classification_report(test_labels,pred,output_dict=True,zero_division=0)).T.to_csv(args.out/"classification_report.csv")
+    pd.DataFrame(classification_report(test_labels,pred,output_dict=True,zero_division=0)).T.to_csv(out/"classification_report.csv")
     importance=logit_shap(model,z[va],z[tr])
     ranks=np.argsort(-importance)
     rank_df=pd.DataFrame({"gene":names[ranks],"mean_abs_logit_shap":importance[ranks],"rank":np.arange(1,len(ranks)+1)})
-    rank_df.to_csv(args.out/"gene_importance.csv",index=False)
+    rank_df.to_csv(out/"gene_importance.csv",index=False)
     metrics["guanine_SHAP_ranks"]=rank_df[rank_df.gene.isin(GUANINE)].to_dict("records")
     print("Guanine ranks",metrics["guanine_SHAP_ranks"],flush=True)
     save()

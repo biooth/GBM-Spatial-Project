@@ -33,18 +33,25 @@ def csr_rows(obj, rows):
     p = obj["indptr"][:]
     ncols = int(obj.attrs["shape"][1])
     blocks = []
-    for i in range(0, len(rows), 1024):
-        r = rows[i:i+1024]
-        # Read only requested runs; coalesce nearby indices to limit calls.
-        # The I/O of dense gaps is bounded to 8192 rows.
-        cuts = np.flatnonzero((np.diff(r) > 256)) + 1
-        for rr in np.split(r, cuts):
-            lo, hi = int(rr[0]), int(rr[-1])+1
-            start, end = int(p[lo]), int(p[hi])
-            mat = sp.csr_matrix((obj["data"][start:end].astype(np.float32),
-                                 obj["indices"][start:end],
-                                 p[lo:hi+1]-start), shape=(hi-lo,ncols))
-            blocks.append(mat[rr-lo])
+    # Coalesce nearby requested rows, but cap source span to avoid huge
+    # temporarily materialized intervals in a 1M-nucleus atlas.
+    starts=[0]
+    for i in range(1,len(rows)):
+        if rows[i]-rows[i-1]>32 or rows[i]-rows[starts[-1]]>=2048:
+            starts.append(i)
+    starts.append(len(rows))
+    report=0
+    for left,right in zip(starts[:-1],starts[1:]):
+        rr=rows[left:right]
+        lo,hi=int(rr[0]),int(rr[-1])+1
+        start,end=int(p[lo]),int(p[hi])
+        mat=sp.csr_matrix((obj["data"][start:end].astype(np.float32),
+                           obj["indices"][start:end].astype(np.int32),
+                           p[lo:hi+1]-start),shape=(hi-lo,ncols))
+        blocks.append(mat[rr-lo])
+        if len(rows)>5000 and right//max(1,len(rows)//10)>report:
+            report=right//max(1,len(rows)//10)
+            print(f"Read {right:,}/{len(rows):,} selected rows",flush=True)
     return sp.vstack(blocks, format="csr")
 
 

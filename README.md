@@ -1,6 +1,6 @@
 # GBM-Spatial-Project
 
-**Pilot update - 21 December 2026.** A context-only spatial prediction experiment was successfully run on real GBM-Space Visium data. The single-nucleus classification / gene-importance pipeline is implemented and smoke-tested, but **atlas classification accuracy, gene SHAP ranks and nucleus-level expression summaries are pending**: the 11.27 GB compressed single-nucleus archive contains a 62.41 GB H5AD, and extraction was not complete in the initial 20-minute session. No synthetic metrics are reported as biological results.
+**Pilot update - 21 December 2026.** Completed real-data cell-type/state classification, exact linear score-space SHAP analysis, three-gene ablation and sampled gene-expression summaries on 18,000 GBM-Space nuclei from all 12 donors. Also completed a context-only Visium spatial prediction pilot on 27,173 spots from 11 donors. Both experiments use patient-held-out test data. These are exploratory pilots, not final atlas-wide or clinical validation results.
 
 ## 1. Research question and variables
 
@@ -13,43 +13,91 @@ The [GBM-Space atlas](https://www.gbmspace.org/) reports 1,025,329 nuclei, 12 gl
 
 A **Visium spot is not a single cell**. Each may contain mixtures of tumor, immune and other cells. The transcript signature is a proxy for expression of a subset of the biosynthetic pathway, not an assay of GTP concentration, metabolic flux, protein activity, or clinical outcome.
 
-## 2. Preliminary nucleus classification (code ready; actual results pending)
+## 2. Completed nucleus classification and guanine-gene analysis
 
-`classification.py` inspects H5AD data then samples up to 1,500 nuclei per patient in randomly selected short blocks (seed 42). The patient-level train/validation/test split avoids training on nuclei from a held-out tumor. The actual annotation and donor columns and expression matrix must be verified from the extracted data before running; specify the donor/tumor ID, never a sampling-site ID.
+### Data and methodology
 
-The pilot fits regularized multiclass logistic classification via SGD with log loss (one-vs-rest), an efficient linear model for sparse expression. Reports:
-- Majority-class baseline, accuracy, balanced accuracy, macro-F1, weighted-F1 and a full per-class report, including unseen test labels and per-patient accuracy.
-- Up to 1,000 most variable training genes, forcing IMPDH1, IMPDH2 and GMPS into the candidate set even if absent from the top-variance list.
-- Linear interventional SHAP at the decision-score/logit level: phi(i,j,c) = beta(c,j) * (x(i,j) - mean_train(j)). The mean absolute attribution over validation cells and classes ranks genes; negative signed SHAP values are **not** automatically unimportant.
-- Compare the full logistic model with top-100 validation SHAP features, removal of all three pathway genes, and a three-gene-only model. All performance comparisons use the same held-out test nuclei; rank selection uses validation, not test.
-- Per-label sample size, patient count, mean expression, equal-patient-weighted mean expression and fraction detected for each pathway gene. These will identify which annotated types/states express the genes most in the pilot sample.
+The actual H5AD was extracted and inspected. Source matrix `X` contains 1,025,329 nuclei x 36,601 genes in CSR format; its values are raw transcript counts. The archive README and metadata verified `donor_id` (12 tumors), `annotation_coarse` (18 broad classes covering malignant and TME populations), `annotation_granular` (99 fine malignant/TME states), `cell_status` (Malignant or TME), and `var/SYMBOL` (HGNC symbols). The 18,000-nucleus pilot sampled 1,500 nuclei per tumor using randomly selected short runs (seed 42); this is a patient-balanced sample, not a representative sample of atlas-wide cell-type prevalence.
 
-| Result | Status |
-|---|---|
-| Actual nucleus classification accuracy / F1 | Pending full H5AD extraction and metadata verification |
-| IMPDH1 / IMPDH2 / GMPS global SHAP rank | Pending (rank within candidate features, not genome-wide) |
-| Cell types/malignant states with highest actual single-nucleus expression | Pending |
-| Code execution | Passed a synthetic H5AD smoke test; non-biological results intentionally omitted |
+- Train: **12,000 nuclei** from AT15, AT4, AT10, AT11, AT9, AT12, AT7, AT5.
+- Validation: **3,000 nuclei** from AT14, AT3.
+- Test: **3,000 nuclei** from AT6, AT13. No test-patient nuclei were used for fitting, variable-gene selection, standardization, or feature ranking.
+- Normalize raw counts to counts per 10,000 within each nucleus, then log1p transform.
+- Choose 1,000 most variable genes from training alone, force IMPDH1, IMPDH2 and GMPS into the candidate set (1,003 total), and fit non-centering standardization on the training sample.
+- Train a regularized one-vs-rest logistic classifier using stochastic gradient descent with log loss. Use the same sampled cells, features, and donor split for both annotation levels. Fixed hyperparameters: alpha = 0.0001, L2 penalty, 100 iterations maximum.
+- Fine labels were sampled for 97 of the 99 atlas classes. Training included 93 fine labels and test included 78; 14 test nuclei from four fine classes were not represented in training and were counted as classification errors. Broad annotations included all 18 labels in train and test.
 
-Atlas labels were derived in part from transcriptional measurements, meaning a model predicting them is reproducing existing annotations, not independently proving cell identity. SHAP measures predictive contribution, not causal significance or enzyme function.
+### Actual held-out test classification metrics
 
-### How to inspect and run on Windows
+| Model | Broad accuracy | Broad balanced accuracy | Broad macro-F1 | Fine accuracy | Fine balanced accuracy | Fine macro-F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Training majority class | 21.90% | 5.56% | 0.0200 | 0.20% | 1.28% | 0.0001 |
+| **Full logistic (1,003 genes)** | **78.40%** | **59.89%** | **0.6263** | **61.60%** | **34.54%** | **0.3074** |
+| Validation SHAP top 100 genes | 77.23% | 54.66% | 0.5413 | 55.43% | 22.57% | 0.2064 |
+| Remove IMPDH1/IMPDH2/GMPS | 78.83% | 60.62% | 0.6293 | 60.73% | 34.19% | 0.3009 |
+| Only IMPDH1/IMPDH2/GMPS | 19.87% | 7.58% | 0.0282 | 0.93% | 1.39% | 0.0016 |
 
-1. Download the two datasets from the GBM-Space homepage. Extract to a location with substantial free disk space (the snRNA H5AD alone expands to ~62.4 GB). The Visium archive contains individual H5ADs under `anndata/` and its own README.
-2. Install or activate an environment with Python, NumPy, SciPy, pandas, scikit-learn, h5py (see `requirements.txt`). The code reads selected HDF5 rows rather than loading the entire atlas or histology images into memory.
-3. From the repository folder:
+Full-model weighted F1 was 0.7855 (broad) and 0.6079 (fine). Test accuracy differed between patients: AT6 65.67% and AT13 91.13% for broad; AT6 55.73% and AT13 67.47% for fine. The fine-class majority baseline is exceptionally low because the most common training state is rare in the held-out patients; the full-model micro/macro discrepancy reflects uneven performance across states. These metrics do not represent performance across all patients; only two donors were held out. Full, reduced and ablated models sometimes hit the 100-iteration cap before convergence; model comparisons are preliminary and not evidence of a statistically significant difference.
+
+### Gene importance: exact linear interventional SHAP
+
+For the linear decision score of class c, feature j's attribution is phi(i,j,c) = beta(c,j) x (x(i,j) - mean_train(j)). Ranking uses mean absolute attribution over validation nuclei and class scores. This is exact **score-space SHAP for the interventional linear-feature formulation**, not probability-space SHAP; the independence assumption may not hold for correlated gene expression. Negative signed SHAP values are not automatically unimportant.
+
+| Gene | Broad rank / 1,003 | Broad mean absolute SHAP | Fine rank / 1,003 | Fine mean absolute SHAP |
+|---|---:|---:|---:|---:|
+| GMPS | 780 | 1.0173 | 821 | 0.7807 |
+| IMPDH2 | 962 | 0.7956 | 994 | 0.4880 |
+| IMPDH1 | 1,003 | 0.4229 | 1,002 | 0.3808 |
+
+All three genes rank toward the bottom of the selected feature set in both classifiers. Removing them raised broad accuracy by 0.43 percentage points but reduced fine accuracy by 0.87 points on this split. The three-gene-only model performed poorly: they are insufficient for identifying cell type/state by themselves. A top-100 SHAP model retained most broad classification accuracy but struggled more with fine labels. No statistical significance or genome-wide rank is claimed. SHAP quantifies model attribution, not causal biology.
+
+**Interpretation for the research proposal:** weak discriminative importance does not imply biological irrelevance. The genes may have low or variable detectability, be expressed in many states, or reflect metabolic activity rather than cell identity. This is consistent with investigating expression patterns and neighborhood-based predictions of a transcriptomic signature rather than treating the three genes as robust identity markers.
+
+### Which types and malignant states show higher expression?
+
+Means are **equal-patient-weighted mean log1p counts per 10,000** within the sampled nuclei; each donor with that annotation contributes equally. Fraction detected is the sampled fraction with nonzero counts, not the average patient-level detection rate. The atlas's `cell_status` mapping was joined to each type/state; rank tables retain groups with �30 sampled nuclei and �3 sampled donors (18 broad and 55 fine groups qualified). These are descriptive comparisons, not differential expression tests.
+
+**Highest broad categories by gene and compartment:**
+
+| Gene | Compartment | Highest broad annotation | Mean | Nuclei / donors | Detected |
+|---|---|---|---:|---:|---:|
+| IMPDH1 | Malignant | OPC-neuronal-like | 0.0879 | 308 / 9 | 5.8% |
+| IMPDH1 | TME | Vascular-associated | 0.0920 | 84 / 12 | 8.3% |
+| IMPDH2 | Malignant | Hypoxic | 0.0957 | 1,387 / 12 | 8.4% |
+| IMPDH2 | TME | Neurons (Exc) | 0.1122 | 415 / 12 | 9.2% |
+| GMPS | Malignant | Proliferative | 0.4244 | 726 / 12 | 35.8% |
+| GMPS | TME | Neurons (Inh) | 0.2874 | 274 / 9 | 34.7% |
+
+**Fine state highlights (top eligible groups and recurring states):**
+
+| Gene | Compartment | Fine annotation | Mean | Nuclei / donors | Detected |
+|---|---|---|---:|---:|---:|
+| IMPDH2 | Malignant | Proliferative NPC-OPC-like | 0.1508 | 100 / 12 | 12.0% |
+| IMPDH2 | Malignant | Hypoxic 2 | 0.1452 | 381 / 12 | 6.3% |
+| IMPDH2 | TME | Proliferative TAMs | 0.1584 | 57 / 12 | 5.3% |
+| IMPDH2 | TME | Anti-inflammatory TAMs | 0.1434 | 135 / 9 | 1.5% |
+| GMPS | Malignant | OPC-like 5 | 1.0002 | 96 / 3 | 30.2% |
+| GMPS | Malignant | Proliferative nIPC-like | 0.4728 | 95 / 5 | 27.4% |
+| GMPS | Malignant | Proliferative NPC-OPC-like | 0.4535 | 100 / 12 | 26.0% |
+| GMPS | Malignant | Proliferative AC-OPC-like | 0.4311 | 531 / 12 | 39.2% |
+| GMPS | TME | Proliferative TAMs | 0.4492 | 57 / 12 | 24.6% |
+
+A potentially useful hypothesis is increased GMPS transcript expression in proliferative malignant states. Hypoxic/proliferative malignant states and some macrophage/neuronal states show relative IMPDH2 enrichment, but IMPDH2/IMPDH1 have sparse detection; a high mean in a rare population may reflect a few cells or donors. In particular, the high OPC-like 5 mean is supported by only three donors; prioritize states represented across more patients. Nuclei cannot establish protein abundance, enzymatic flux, GTP concentration or response to IMPDH inhibition. Test this on the full atlas with donor-aware pseudobulk/mixed models and independent data before making a biological claim.
+
+### Results files and reproduction
+
+- Broad [metrics](results/classification/annotation_coarse/metrics.json), [per-class report](results/classification/annotation_coarse/classification_report.csv), [all candidate SHAP ranks](results/classification/annotation_coarse/gene_importance.csv), [expression by label and atlas cell status](results/classification/annotation_coarse/expression_by_label_with_status.csv).
+- Fine [metrics](results/classification/annotation_granular/metrics.json), [per-class report](results/classification/annotation_granular/classification_report.csv), [all candidate SHAP ranks](results/classification/annotation_granular/gene_importance.csv), [expression by label and atlas cell status](results/classification/annotation_granular/expression_by_label_with_status.csv).
+
+Download and extract the 11.27 GB snRNA archive from GBM-Space (the H5AD expands to 62.41 GB). From the repository folder in a Python environment using `requirements.txt`:
 
 ```powershell
 python classification.py "PATH\GBM_space_snRNA.h5ad" --inspect
+python classification.py "PATH\GBM_space_snRNA.h5ad" --label annotation_coarse annotation_granular --patient donor_id --gene-column SYMBOL --expression raw --per-patient 1500 --features 1000 --out results/classification
+python expression_summary.py "PATH\GBM_space_snRNA.h5ad" --out results/classification
 ```
 
-4. Use the verified **cell-type/state metadata column**, **patient/tumor metadata column**, gene-symbol index/column, and data format indicated by the archive README. Replace the placeholders below, choose `--expression raw` if using raw counts, or `--expression log` for already log-normalized expression. If using a raw layer, choose `--matrix raw/X` or `--matrix layers/<layer>`; use `--gene-column <column>` if the variable index contains IDs rather than gene names.
-
-```powershell
-python classification.py "PATH\GBM_space_snRNA.h5ad" --label "<label column>" --patient "<patient column>" --expression log --out results/classification
-```
-
-The script writes `metrics.json`, `classification_report.csv`, `gene_importance.csv`, and `expression_by_label.csv`. Run separately for broad and fine annotations if both exist. Review the outputs and report actual metrics here before making biological claims.
+The script reads selected HDF5 rows in bounded runs (not the entire atlas or image data). It runs both label levels in one pass, with one shared sample and patient split. The available scikit-learn environment uses 1.9.0; the synthetic smoke test verifies execution, but all reported numbers above are from the real atlas.
 
 ## 3. Spatial graph feasibility and completed pilot
 
@@ -104,7 +152,7 @@ For each selected section, we calculated Spearman correlation between log-normal
 | IMPDH1 | Proliferative T cells | 0.120 | 11 |
 | IMPDH1 | NPC-neuronal-like 1 | 0.113 | 11 |
 
-These positive correlations are weak. They motivate (but do not replace) actual single-nucleus expression summaries. The full descriptive output is in [results/spatial_state_associations.csv](results/spatial_state_associations.csv).
+These positive correlations are weak. They are a complementary spatial descriptive analysis and do not replace the actual single-nucleus expression summaries in Section 2. The full descriptive output is in [results/spatial_state_associations.csv](results/spatial_state_associations.csv).
 
 ### Reproduce spatial experiments
 
@@ -116,7 +164,7 @@ python smoke_test.py
 
 ## 4. Next research steps
 
-1. Complete the nucleus classification with verified metadata, then compare pathway-gene expression across both broad types and fine malignant states and report all three SHAP ranks.
+1. Expand the completed nucleus pilot to more or all nuclei, repeat patient-held-out folds, test regularization and convergence using validation donors, and confirm expression differences using donor-aware pseudobulk or mixed-effects analyses.
 2. Expand Visium to multiple sections per patient; hold out patients, not spots or slides. Use nested patient-level validation to optimize a GraphSAGE/GAT model and compare with the strong ridge baseline. Quantify uncertainty at the patient level (not independent-spot bootstrap).
 3. Explore distance-weighted edges, histological covariates and cell-state abundance only as clearly delineated additional experiments; remove possible target-derived features and evaluate context-only vs focal-only vs combined models. Perform repeated spatial shuffles.
 4. Test additional independent GBM data; investigate whether the transcript signature predicts biochemical GTP biosynthesis using orthogonal measurements. This pilot does not establish a causal microenvironmental mechanism or therapy response.

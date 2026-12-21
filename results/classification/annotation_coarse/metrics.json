@@ -1,0 +1,95 @@
+{
+  "data_file": "GBM_space_snRNA.h5ad",
+  "label_column": "annotation_coarse",
+  "patient_column": "donor_id",
+  "expression_input": "raw",
+  "matrix": "X",
+  "gene_column": "SYMBOL",
+  "sampled_nuclei": 18000,
+  "atlas_nuclei": 1025329,
+  "train_patients": [
+    "AT15",
+    "AT4",
+    "AT10",
+    "AT11",
+    "AT9",
+    "AT12",
+    "AT7",
+    "AT5"
+  ],
+  "validation_patients": [
+    "AT14",
+    "AT3"
+  ],
+  "test_patients": [
+    "AT6",
+    "AT13"
+  ],
+  "train_n": 12000,
+  "validation_n": 3000,
+  "test_n": 3000,
+  "train_labels": 18,
+  "test_labels": 18,
+  "unseen_test_labels": [],
+  "unseen_test_n": 0,
+  "features_tested": 1003,
+  "metrics": {
+    "majority": {
+      "accuracy": 0.219,
+      "balanced_accuracy": 0.05555555555555555,
+      "macro_f1": 0.019961717254580257,
+      "weighted_f1": 0.07868908941755537
+    },
+    "full_logistic": {
+      "accuracy": 0.784,
+      "balanced_accuracy": 0.5988620765347049,
+      "macro_f1": 0.626280693851889,
+      "weighted_f1": 0.7855094922911461
+    },
+    "SHAP_top100": {
+      "accuracy": 0.7723333333333333,
+      "balanced_accuracy": 0.546636491979899,
+      "macro_f1": 0.5412560963539547,
+      "weighted_f1": 0.7728940431780537
+    },
+    "without_guanine": {
+      "accuracy": 0.7883333333333333,
+      "balanced_accuracy": 0.6062092670839531,
+      "macro_f1": 0.6293126645259218,
+      "weighted_f1": 0.7902017554955416
+    },
+    "guanine_only": {
+      "accuracy": 0.19866666666666666,
+      "balanced_accuracy": 0.07575564315534045,
+      "macro_f1": 0.02815458213502387,
+      "weighted_f1": 0.09156431826496272
+    }
+  },
+  "per_test_patient": {
+    "AT6": {
+      "accuracy": 0.6566666666666666,
+      "macro_f1": 0.5744330541336871
+    },
+    "AT13": {
+      "accuracy": 0.9113333333333333,
+      "macro_f1": 0.6139671945749797
+    }
+  },
+  "guanine_SHAP_ranks": [
+    {
+      "gene": "GMPS",
+      "mean_abs_logit_shap": 1.017308906870043,
+      "rank": 780
+    },
+    {
+      "gene": "IMPDH2",
+      "mean_abs_logit_shap": 0.7955760201017353,
+      "rank": 962
+    },
+    {
+      "gene": "IMPDH1",
+      "mean_abs_logit_shap": 0.4228732831871603,
+      "rank": 1003
+    }
+  ]
+}
