@@ -1,0 +1,7 @@
+*.h5ad
+*.tar.gz
+*.h5
+__pycache__/
+*.pyc
+.venv/
+data/
