@@ -1,6 +1,23 @@
 # GBM-Spatial-Project
 
+## Dec-21
+
 **Pilot update - 21 December 2026.** Completed real-data cell-type/state classification, exact linear score-space SHAP analysis, three-gene ablation and sampled gene-expression summaries on 18,000 GBM-Space nuclei from all 12 donors. Also completed a context-only Visium spatial prediction pilot on 27,173 spots from 11 donors. Both experiments use patient-held-out test data. These are exploratory pilots, not final atlas-wide or clinical validation results.
+
+### Why predict guanine nucleotide biosynthesis gene expression from nearby tissue?
+
+**Research question.** Can gene expression in neighboring tissue help predict the average expression of *IMPDH1*, *IMPDH2* and *GMPS* at a glioblastoma (GBM) tissue spot, beyond what we can predict from that spot's other genes and cell composition?
+
+[Experimental work in GBM models](https://www.nature.com/articles/s41467-020-17512-x) links GTP synthesis to DNA repair and radiation resistance. A [study of the response to radiation](https://pubmed.ncbi.nlm.nih.gov/41292630/) also found that IMPDH1 moved into the nucleus after irradiation. Mapping where the three-gene RNA signature is high could help prioritize regions for follow-up measurements of enzyme activity, GTP production and radiation response. The RNA signature alone measures none of these outcomes.
+
+**What the pilot found.** Across three held-out patients, ridge regression using neighboring spots achieved a pooled R² of 0.157, compared with 0.120 using the focal spot alone and −0.118 after shuffling neighbors within sections. All three models excluded the target genes from their inputs. [Within individual patients](results/spatial.json), the neighbor model explained only 5.6–6.2% of the variation. Nearby spots may share similar cell populations. The pilot cannot establish that neighboring cells regulate the pathway or that the performance difference is statistically significant.
+
+**How to test the hypothesis**
+
+1. Compare a focal-only model with one that adds neighboring expression. Repeat the comparison with different patients held out, using identical splits for both models.
+2. Account for cell composition, proliferation, hypoxia and sequencing depth in both models.
+3. Identify which neighboring genes and cell populations predict higher scores, including whether high-scoring regions cluster near specific immune populations.
+4. Test whether prediction improves more with immediate neighbors than with distant spots or repeatedly shuffled neighborhoods.
 
 ## 1. Research question and variables
 
