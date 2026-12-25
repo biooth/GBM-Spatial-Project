@@ -1,5 +1,13 @@
 # GBM-Spatial-Project
 
+## December 25, 2026 · Malignant cell states and spatial prediction
+
+[Read the report](analysis/GBM_Findings.pdf) · [Browse the results](analysis/results/) · [Reproduce the analysis](analysis/README.md)
+
+- **Malignant cell states.** Among 11,413 malignant nuclei, classification accuracy was 64.81% for nine broad states and 59.90% for 28 fine states on the original patient split. The original optimizer reached its iteration limit. In a separate leave-one-patient-out analysis with a converged solver, GMPS showed the largest median improvement in broad SHAP rank among the three pathway genes.
+- **Within tumors.** Proliferative malignant nuclei had higher mean GMPS expression than the other malignant nuclei in 11 of 12 patients. Hypoxic malignant nuclei had higher mean IMPDH2 expression in 9 of 12. These exploratory RNA associations require independent validation.
+- **Spatial prediction.** Across 11 held-out patients, adding neighboring expression increased mean within-patient R² from 0.0249 to 0.0265 after adjustment for sequencing depth and estimated cell composition. Only 5 of 11 patients improved. The pooled pilot below used a different evaluation and does not establish a consistent spatial benefit.
+
 ## Dec-21
 
 **Pilot update - 21 December 2026.** Completed real-data cell-type/state classification, exact linear score-space SHAP analysis, three-gene ablation and sampled gene-expression summaries on 18,000 GBM-Space nuclei from all 12 donors. Also completed a context-only Visium spatial prediction pilot on 27,173 spots from 11 donors. Both experiments use patient-held-out test data. These are exploratory pilots, not final atlas-wide or clinical validation results.
