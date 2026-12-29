@@ -1,5 +1,11 @@
 # GBM-Spatial-Project
 
+## December 28, 2026 · Graph neural network and replication
+
+[Start here](spatial_models/START_HERE.md) · [Model code](spatial_models/graph_model.py) · [Compare runs](spatial_models/summary/models.csv) · [Patient results](spatial_models/summary/patients.csv) · [Trained models and predictions](spatial_models/graph/)
+
+Across 27,173 tissue spots from 11 patients, adding immediate neighbors to a model of the IMPDH1, IMPDH2 and GMPS RNA score changed mean held-out patient R² by +0.0030, −0.0007 and −0.0012 across three initializations. The graph showed no consistent advantage over focal measurements alone. The [reproduction package](spatial_models/) also includes the classification rerun and [gene rank comparisons](spatial_models/summary/rank_stability.csv).
+
 ## December 25, 2026 · Malignant cell states and spatial prediction
 
 [Read the report](analysis/GBM_Findings.pdf) · [Browse the results](analysis/results/) · [Reproduce the analysis](analysis/README.md)

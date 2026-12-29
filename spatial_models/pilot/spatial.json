@@ -1,0 +1,227 @@
+{
+  "train_patients": [
+    "AT11",
+    "AT12",
+    "AT13",
+    "AT14",
+    "AT3",
+    "AT6",
+    "AT7",
+    "AT9"
+  ],
+  "test_patients": [
+    "AT10",
+    "AT4",
+    "AT5"
+  ],
+  "n_train": 20624,
+  "n_test": 6549,
+  "n_features": 256,
+  "target_genes": [
+    "IMPDH1",
+    "IMPDH2",
+    "GMPS"
+  ],
+  "sections": [
+    {
+      "patient": "AT10",
+      "section": "AT10-BRA-5-FO-1_1.h5ad",
+      "spots_with_neighbors": 2953,
+      "directed_edges": 16870
+    },
+    {
+      "patient": "AT11",
+      "section": "AT11-BRA-6-FO-1_2.h5ad",
+      "spots_with_neighbors": 3608,
+      "directed_edges": 20776
+    },
+    {
+      "patient": "AT12",
+      "section": "AT12-BRA-4-FO-1_1.h5ad",
+      "spots_with_neighbors": 3963,
+      "directed_edges": 23180
+    },
+    {
+      "patient": "AT13",
+      "section": "AT13-BRA-3-FO-1_2.h5ad",
+      "spots_with_neighbors": 3819,
+      "directed_edges": 22132
+    },
+    {
+      "patient": "AT14",
+      "section": "AT14-BRA-4-FO-2_1.h5ad",
+      "spots_with_neighbors": 3531,
+      "directed_edges": 20154
+    },
+    {
+      "patient": "AT3",
+      "section": "AT3-BRA5-FO-1_1.h5ad",
+      "spots_with_neighbors": 1677,
+      "directed_edges": 9348
+    },
+    {
+      "patient": "AT4",
+      "section": "AT4-BRA5-FO-1_2.h5ad",
+      "spots_with_neighbors": 2723,
+      "directed_edges": 15808
+    },
+    {
+      "patient": "AT5",
+      "section": "AT5-BRA-5-FO-1_2.h5ad",
+      "spots_with_neighbors": 873,
+      "directed_edges": 4832
+    },
+    {
+      "patient": "AT6",
+      "section": "AT6-BRA-3-FO-1_2.h5ad",
+      "spots_with_neighbors": 1544,
+      "directed_edges": 8746
+    },
+    {
+      "patient": "AT7",
+      "section": "AT7-BRA-3-FO-1_1.h5ad",
+      "spots_with_neighbors": 1708,
+      "directed_edges": 9616
+    },
+    {
+      "patient": "AT9",
+      "section": "AT9-BRA-4-FO-1_1.h5ad",
+      "spots_with_neighbors": 774,
+      "directed_edges": 4234
+    }
+  ],
+  "metrics": {
+    "mean_baseline": {
+      "MAE": 0.2038806527853012,
+      "RMSE": 0.24873669889485836,
+      "R2": -0.04935169219970703,
+      "Pearson_r": null
+    },
+    "neighbor_ridge": {
+      "MAE": 0.17500975728034973,
+      "RMSE": 0.22290834577723131,
+      "R2": 0.15725934505462646,
+      "Pearson_r": 0.3974356137319377
+    },
+    "self_only_ridge": {
+      "MAE": 0.17567098140716553,
+      "RMSE": 0.22771896977608364,
+      "R2": 0.12049210071563721,
+      "Pearson_r": 0.36075333225416994
+    },
+    "shuffled_neighbor_ridge": {
+      "MAE": 0.2069917768239975,
+      "RMSE": 0.2566863955438453,
+      "R2": -0.11749863624572754,
+      "Pearson_r": -0.0035244751625881526
+    },
+    "neighbor_message_passing_mlp": {
+      "MAE": 0.25320491194725037,
+      "RMSE": 0.3101685456690139,
+      "R2": -0.6316869258880615,
+      "Pearson_r": 0.3391678434334811
+    }
+  },
+  "per_test_patient": {
+    "mean_baseline": {
+      "AT10": {
+        "MAE": 0.2007938027381897,
+        "RMSE": 0.2480846286187161,
+        "R2": -0.45553505420684814,
+        "Pearson_r": null
+      },
+      "AT4": {
+        "MAE": 0.1799493283033371,
+        "RMSE": 0.21867393124708334,
+        "R2": -0.0003368854522705078,
+        "Pearson_r": null
+      },
+      "AT5": {
+        "MAE": 0.28896692395210266,
+        "RMSE": 0.32679465223591975,
+        "R2": -0.026263117790222168,
+        "Pearson_r": null
+      }
+    },
+    "neighbor_ridge": {
+      "AT10": {
+        "MAE": 0.1570182591676712,
+        "RMSE": 0.19913973830913506,
+        "R2": 0.062138259410858154,
+        "Pearson_r": 0.29169936600614244
+      },
+      "AT4": {
+        "MAE": 0.17306777834892273,
+        "RMSE": 0.21210437789847522,
+        "R2": 0.05886584520339966,
+        "Pearson_r": 0.2866747819383441
+      },
+      "AT5": {
+        "MAE": 0.24192500114440918,
+        "RMSE": 0.31349644345375766,
+        "R2": 0.05556070804595947,
+        "Pearson_r": 0.24730295165439822
+      }
+    },
+    "self_only_ridge": {
+      "AT10": {
+        "MAE": 0.16202819347381592,
+        "RMSE": 0.2059393736358989,
+        "R2": -0.0030018091201782227,
+        "Pearson_r": 0.28995436318485973
+      },
+      "AT4": {
+        "MAE": 0.17483875155448914,
+        "RMSE": 0.21273948834200196,
+        "R2": 0.053221285343170166,
+        "Pearson_r": 0.2945843391015876
+      },
+      "AT5": {
+        "MAE": 0.22441476583480835,
+        "RMSE": 0.3230846747317316,
+        "R2": -0.0030938386917114258,
+        "Pearson_r": 0.24190926786889091
+      }
+    },
+    "shuffled_neighbor_ridge": {
+      "AT10": {
+        "MAE": 0.21187838912010193,
+        "RMSE": 0.26023005793164883,
+        "R2": -0.6015403270721436,
+        "Pearson_r": 0.014735346072501454
+      },
+      "AT4": {
+        "MAE": 0.1839270442724228,
+        "RMSE": 0.2241338921509996,
+        "R2": -0.05091440677642822,
+        "Pearson_r": -0.0020454055163625674
+      },
+      "AT5": {
+        "MAE": 0.262404203414917,
+        "RMSE": 0.3294116859707668,
+        "R2": -0.04276597499847412,
+        "Pearson_r": 0.01676772742914887
+      }
+    },
+    "neighbor_message_passing_mlp": {
+      "AT10": {
+        "MAE": 0.2634277939796448,
+        "RMSE": 0.31550813295896674,
+        "R2": -1.3542039394378662,
+        "Pearson_r": 0.21345525029889895
+      },
+      "AT4": {
+        "MAE": 0.24286925792694092,
+        "RMSE": 0.2962518979265284,
+        "R2": -0.8360079526901245,
+        "Pearson_r": 0.22599105040733503
+      },
+      "AT5": {
+        "MAE": 0.25086337327957153,
+        "RMSE": 0.33350745387018843,
+        "R2": -0.06885778903961182,
+        "Pearson_r": 0.15241209287008614
+      }
+    }
+  }
+}

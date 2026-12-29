@@ -1,0 +1,100 @@
+{
+  "data_file": "GBM_space_snRNA.h5ad",
+  "label_column": "annotation_granular",
+  "patient_column": "donor_id",
+  "expression_input": "raw",
+  "matrix": "X",
+  "gene_column": "SYMBOL",
+  "sampled_nuclei": 18000,
+  "atlas_nuclei": 1025329,
+  "train_patients": [
+    "AT15",
+    "AT4",
+    "AT10",
+    "AT11",
+    "AT9",
+    "AT12",
+    "AT7",
+    "AT5"
+  ],
+  "validation_patients": [
+    "AT14",
+    "AT3"
+  ],
+  "test_patients": [
+    "AT6",
+    "AT13"
+  ],
+  "train_n": 12000,
+  "validation_n": 3000,
+  "test_n": 3000,
+  "train_labels": 93,
+  "test_labels": 78,
+  "unseen_test_labels": [
+    "B cells",
+    "Deep layer astrocytes",
+    "Inflammatory astrocytes 2",
+    "Inh PAX6"
+  ],
+  "unseen_test_n": 14,
+  "features_tested": 1003,
+  "metrics": {
+    "majority": {
+      "accuracy": 0.002,
+      "balanced_accuracy": 0.01282051282051282,
+      "macro_f1": 5.117969189825477e-05,
+      "weighted_f1": 7.984031936127744e-06
+    },
+    "full_logistic": {
+      "accuracy": 0.616,
+      "balanced_accuracy": 0.3454470178514928,
+      "macro_f1": 0.3073675033539763,
+      "weighted_f1": 0.6079433047357115
+    },
+    "SHAP_top100": {
+      "accuracy": 0.5543333333333333,
+      "balanced_accuracy": 0.22571383356200087,
+      "macro_f1": 0.20638874378446884,
+      "weighted_f1": 0.5331206307686017
+    },
+    "without_guanine": {
+      "accuracy": 0.6073333333333333,
+      "balanced_accuracy": 0.34185980337586525,
+      "macro_f1": 0.3009319763445163,
+      "weighted_f1": 0.599057740787555
+    },
+    "guanine_only": {
+      "accuracy": 0.009333333333333334,
+      "balanced_accuracy": 0.013925150166760903,
+      "macro_f1": 0.001649611282834441,
+      "weighted_f1": 0.004470205484492722
+    }
+  },
+  "per_test_patient": {
+    "AT6": {
+      "accuracy": 0.5573333333333333,
+      "macro_f1": 0.2866579418219932
+    },
+    "AT13": {
+      "accuracy": 0.6746666666666666,
+      "macro_f1": 0.3456736171027384
+    }
+  },
+  "guanine_SHAP_ranks": [
+    {
+      "gene": "GMPS",
+      "mean_abs_logit_shap": 0.7806582269325445,
+      "rank": 821
+    },
+    {
+      "gene": "IMPDH2",
+      "mean_abs_logit_shap": 0.488002136826554,
+      "rank": 994
+    },
+    {
+      "gene": "IMPDH1",
+      "mean_abs_logit_shap": 0.3808007214784739,
+      "rank": 1002
+    }
+  ]
+}

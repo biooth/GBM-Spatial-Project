@@ -1,0 +1,100 @@
+state,AT10,AT11,AT12,AT13,AT14,AT3,AT4,AT5,AT6,AT7,AT9
+AC progenitor-like 1,1,1,1,1,1,1,1,1,1,1,1
+AC progenitor-like 2,1,1,1,1,1,1,1,1,1,1,1
+AC progenitor-like 3,1,1,1,1,1,1,1,1,1,1,1
+AC progenitor-like 4,1,1,1,1,1,1,1,1,1,1,1
+AC-gliosis-like 1,1,1,1,1,1,1,1,1,1,1,1
+AC-gliosis-like 2,1,1,0,1,1,1,1,1,1,1,1
+AC-gliosis-like 3,1,1,1,1,1,1,1,1,1,1,1
+AC-gliosis-like 4,1,0,0,1,1,1,1,1,1,1,1
+Ambiguous (TAMs),1,1,1,1,1,1,1,1,1,1,1
+Ambiguous (astrocytes),1,1,1,1,0,1,1,1,1,1,1
+Ambiguous (lymphocyte),1,1,0,1,1,1,1,1,1,1,1
+Ambiguous (neurons),1,1,1,1,1,1,1,1,1,1,1
+Ambiguous (oligo.),1,1,1,1,1,1,1,1,1,1,1
+Ambiguous (vascular),1,1,1,1,1,1,1,1,1,1,1
+Angiogenic TAMs,1,1,1,1,1,1,1,1,1,1,1
+Anti-inflammatory TAMs,1,1,1,1,1,1,1,1,1,1,1
+Astrocyte-like TAMs,1,1,1,1,1,1,1,1,1,1,1
+B cells,1,1,0,1,1,1,1,1,1,1,1
+CD4+ TEM cells,1,1,1,1,1,1,1,1,1,1,1
+CD8+ T cells,1,1,1,1,1,1,1,1,1,1,1
+CD8+ T cells (cytotoxic),1,1,1,1,1,1,1,1,1,1,1
+Deep layer astrocytes,1,1,0,1,1,1,1,1,0,1,0
+Dendritic cells,1,1,1,1,1,1,1,1,1,1,1
+Endothelial (CNA-associated),1,1,1,1,1,1,1,1,1,1,1
+Endothelial (Other),1,1,1,1,1,1,1,1,1,1,1
+Endothelial (arteriole),1,1,1,1,1,1,1,1,1,1,1
+Endothelial (capillary),1,1,1,1,1,1,1,1,1,1,1
+Endothelial (venule),1,1,1,1,1,1,1,1,1,1,1
+Exc L2-3 IT,1,0,1,1,1,1,1,1,1,1,1
+Exc L4 IT,1,0,1,1,0,1,1,1,1,1,1
+Exc L4-5 IT,1,1,1,1,1,1,1,1,1,1,1
+Exc L5 ET,1,0,1,1,0,1,1,1,1,1,1
+Exc L5-6 NP,1,0,1,1,0,1,1,1,1,1,1
+Exc L6 Car3,1,0,1,1,0,1,1,1,1,0,1
+Exc L6 IT,1,0,1,1,0,1,1,1,1,1,1
+Exc L6CT,1,1,1,1,1,1,1,1,1,1,1
+Exc L6b,1,1,1,1,1,1,1,1,1,1,1
+Gliosis-like,1,1,1,1,1,1,1,1,1,1,1
+HSP-response T cells,1,1,1,1,1,1,1,1,1,1,1
+Homeostatic astrocytes 2,1,1,1,1,1,1,1,1,1,1,1
+Hypoxic 1 (cell state),1,1,1,1,1,1,1,1,1,1,1
+Hypoxic 2 (cell state),1,1,1,1,1,1,1,1,1,1,1
+IFN-response T cells,1,1,0,1,1,1,1,1,1,1,1
+Inflammatory astrocytes 1,1,1,1,1,1,1,1,1,1,1,1
+Inflammatory astrocytes 2,1,1,1,1,1,1,1,1,1,1,0
+Inh Chandelier,1,0,1,1,0,1,1,1,1,1,1
+Inh LAMP5,1,1,1,1,1,1,1,1,1,1,1
+Inh PAX6,1,0,1,1,0,1,1,1,1,1,1
+Inh PVALB,1,1,1,1,1,1,1,1,1,1,1
+Inh RELN,1,1,1,1,1,1,1,1,1,1,1
+Inh SST,1,1,1,1,1,1,1,1,1,1,1
+Inh SST (Chodl),1,0,1,1,0,1,1,1,1,0,1
+Inh VIP,1,1,1,1,1,1,1,1,1,1,1
+Interferon TAMs,1,1,1,1,1,1,1,1,1,1,1
+Monocytes,1,1,1,1,1,1,1,1,1,1,1
+NK cells 1,1,1,1,1,1,1,1,1,1,1,1
+NK cells 2,1,1,1,1,1,1,1,1,1,1,1
+NPC-neuronal-like 1,1,1,1,1,1,1,1,1,1,1,1
+NPC-neuronal-like 2,1,1,1,0,1,1,1,1,1,0,1
+NPC-neuronal-like 3,1,1,1,1,1,1,1,1,1,1,1
+NPC-neuronal-like 4,1,1,1,1,1,1,1,1,1,1,1
+NPC-neuronal-like 5,1,1,1,1,1,1,1,1,1,1,1
+Naïve T cells,1,1,1,1,1,1,1,1,1,1,1
+Neural-support astrocytes,1,1,1,1,1,1,1,1,1,1,1
+OPC-NPC-like 1,1,1,1,1,1,1,1,1,1,1,1
+OPC-NPC-like 2,1,1,0,0,1,1,1,1,1,1,1
+OPC-NPC-like 3,1,1,1,0,1,1,1,1,1,1,1
+OPC-like 1,1,1,1,1,1,1,1,1,1,1,1
+OPC-like 2,1,1,1,1,1,1,1,1,1,1,1
+OPC-like 3,1,1,1,1,1,1,1,1,1,1,1
+OPC-like 4,1,1,0,1,1,1,1,1,1,1,1
+OPC-like 5,1,1,1,1,0,1,1,1,1,1,1
+OPC-neuronal-like,1,1,1,0,1,1,1,1,1,1,1
+OPCs,1,1,1,1,1,1,1,1,1,1,1
+OPCs (differentiating),1,0,0,1,1,0,1,1,0,1,1
+Oligodendrocytes 1,1,1,1,1,1,1,1,1,1,1,1
+Oligodendrocytes 2,1,1,1,1,1,1,1,1,1,1,1
+Pericytes 1,1,1,1,1,1,1,1,1,1,1,1
+Pericytes 2,1,1,1,1,1,1,1,1,1,1,1
+Plasma cells,1,0,0,0,1,1,0,1,0,1,1
+Pro-inflammatory TAMs,1,1,1,1,1,1,1,1,1,1,1
+Proliferative AC-OPC-like,1,1,1,1,1,1,1,1,1,1,1
+Proliferative NPC-OPC-like,1,1,1,1,1,1,1,1,1,1,1
+Proliferative T cells,1,1,1,1,1,1,1,1,1,1,1
+Proliferative TAMs,1,1,1,1,1,1,1,1,1,1,1
+Proliferative nIPC-like,1,1,1,1,1,1,1,1,1,1,1
+RTN1+ TAMs,1,1,1,1,1,1,1,1,1,1,1
+Resident BAM TAMs,1,1,1,1,1,1,1,1,1,1,1
+Resident-TAMs,1,1,1,1,1,1,1,1,1,1,1
+Stress-response TAMs,1,0,1,1,1,1,1,1,1,1,1
+T reg,1,1,1,1,1,1,1,1,1,1,1
+Undefined 1,1,1,1,1,1,1,1,1,0,1,1
+Undefined 2,1,1,1,1,1,1,1,1,1,1,1
+Undefined 3,1,1,1,1,1,1,1,1,1,1,1
+Undefined 4,1,1,1,0,1,1,1,1,1,0,1
+Undefined 5,1,0,0,1,1,0,1,0,0,1,1
+Undefined 6,1,1,1,1,1,1,1,1,1,1,1
+Undefined 7,1,1,1,1,1,1,1,1,1,1,1
+VLMC,1,1,1,1,1,1,1,1,1,1,1
